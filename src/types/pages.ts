@@ -1,1 +1,1 @@
-export type Page = 'home' | 'map' | 'stats' | 'delayMap' | 'info';
+export type Page = 'map' | 'stats' | 'delayMap' | 'info';

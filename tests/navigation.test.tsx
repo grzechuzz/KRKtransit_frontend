@@ -4,9 +4,9 @@ import { usePageNavigation } from '../src/hooks/usePageNavigation';
 
 describe('page navigation', () => {
   it.each([
-    ['/', 'home'], ['/map/', 'map'], ['/stats', 'stats'],
+    ['/', 'map'], ['/map/', 'map'], ['/stats', 'stats'],
     ['/delay-map', 'delayMap'], ['/delay-map/?line=304', 'delayMap'],
-    ['/about', 'info'], ['/info', 'info'], ['/unknown', 'home'],
+    ['/about', 'info'], ['/info', 'info'], ['/unknown', 'map'],
   ])('opens %s directly', (path, expected) => {
     window.history.replaceState(null, '', path);
     const { result } = renderHook(usePageNavigation);
@@ -31,5 +31,6 @@ describe('page navigation', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(result.current.page).toBe('map');
+    expect(window.location.pathname).toBe('/');
   });
 });

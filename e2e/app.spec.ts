@@ -7,12 +7,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('direct routes, history, theme and language survive reloads', async ({ page }, info) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /^mapa live$/i }).last().click();
-  await expect(page).toHaveURL(/\/map$/);
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: /KRK/ })).toBeVisible();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/map/?line=304#live');
+  await expect(page).toHaveURL('/?line=304#live');
+  await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
   await page.goto('/about');
+  await page.getByRole('button', { name: /KRK\s*TRANSIT/i }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/about');
   await expect(page.getByText('Źródła danych', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Switch to light theme' }).or(page.getByRole('button', { name: /jasny/ })).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -24,11 +28,28 @@ test('direct routes, history, theme and language survive reloads', async ({ page
   if (info.project.name === 'mobile') await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
 });
 
+test('follows the system theme until a manual choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('krk-transit-theme'))).toBeNull();
+  await page.getByRole('button', { name: /jasny/ }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+});
+
 for (const theme of ['light', 'dark']) {
   test(`map panels coordinate correctly in ${theme} mode`, async ({ page }, info) => {
     await page.addInitScript(value => localStorage.setItem('krk-transit-theme', value), theme);
     if (info.project.name === 'mobile' && theme === 'light') await page.setViewportSize({ width: 320, height: 740 });
-    await page.goto('/map');
+    await page.goto('/');
     await page.locator('.leaflet-marker-icon').filter({ hasText: '304' }).click();
     // The visible button selects the mobile or desktop rendering without relying on DOM order.
     const stops = page.getByRole('button', { name: /Najbliższe przystanki/ }).filter({ visible: true });
@@ -122,7 +143,7 @@ test('unknown trip progress displays a message instead of an empty timetable', a
     json: { trip_id: 'trip-304', status: 'UNKNOWN', observed_at: new Date().toISOString(), stops: [] },
     headers: { 'access-control-allow-origin': '*' },
   }));
-  await page.goto('/map');
+  await page.goto('/');
   await page.locator('.leaflet-marker-icon').filter({ hasText: '304' }).click();
   if (info.project.name === 'mobile') await page.getByRole('button', { name: /Najbliższe przystanki/ }).filter({ visible: true }).click();
   await expect(page.getByRole('status').filter({ visible: true })).toHaveText('Brak danych o postępie');
