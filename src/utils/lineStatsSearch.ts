@@ -65,10 +65,14 @@ export function delayMapHref(query: LineStatsQuery | null): string {
   return query ? '/delay-map?' + serializeStatsQuery(query) : '/delay-map';
 }
 
-export function formatDateLabel(value: string, locale: string): string {
+export function formatDateLabel(value: string, locale: string, numeric = false): string {
   if (!value) return '';
 
   const date = new Date(`${value}T00:00:00`);
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(locale, {
+    day: numeric ? '2-digit' : 'numeric',
+    month: numeric ? '2-digit' : 'short',
+    year: 'numeric',
+  }).format(date);
 }
 

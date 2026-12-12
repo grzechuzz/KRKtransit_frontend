@@ -81,7 +81,18 @@ for (const theme of ['light', 'dark']) {
     await expect(section.getByRole('status')).toContainText('Brak pomiarów');
     await section.getByRole('button', { name: 'Kierunek 3', exact: true }).click();
     await expect(segments).toHaveCount(1);
-    await expect(section.locator('.leaflet-control-zoom')).toBeVisible();
+    const zoom = section.locator('.leaflet-control-zoom-in');
+    const legend = section.getByRole('button', { name: 'Legenda', exact: true });
+    await expect(legend).toBeVisible();
+    if (info.project.name === 'mobile') {
+      await expect(zoom).toBeHidden();
+    } else {
+      await expect(zoom).toBeVisible();
+      const zoomBox = (await zoom.boundingBox())!;
+      const buttonBox = (await legend.boundingBox())!;
+      expect(buttonBox.y).toBeCloseTo(zoomBox.y);
+      expect(buttonBox.height).toBe(zoomBox.height);
+    }
     expect(apiRequests.filter(url => url.includes('/stats/'))).toHaveLength(1);
     expect(apiRequests.some(url => /\/shapes\/|\/trips\//.test(url))).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -188,8 +199,13 @@ test('supports English, a narrow viewport, and changing the theme without a requ
   await section.getByRole('combobox').click();
   await expect(section.getByRole('option')).toHaveCount(6);
   await page.keyboard.press('Escape');
-  await section.getByRole('button', { name: 'Legend', exact: true }).click();
-  await expect(section).toContainText('Average delay growth');
+  const legend = section.getByRole('button', { name: 'Legend', exact: true });
+  await legend.click();
+  await expect(section).toContainText('Change in delay');
+  await expect(section).toContainText('Time gained or up to 15 s lost');
+  const panel = section.getByRole('region', { name: 'Legend', exact: true });
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole('button', { name: /Switch to .* theme/ }).click();
   await expect(section.locator('.delay-map-segment')).toHaveCount(3);
   expect(apiRequests.filter(url => url.includes('/delay-map'))).toHaveLength(1);

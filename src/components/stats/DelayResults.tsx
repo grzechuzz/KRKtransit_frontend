@@ -115,7 +115,6 @@ function StopTimeRow({ stop, label, planned, actual, last = false }: {
 
 export default function DelayResults({ rows, tripsAnalyzed, kind }: DelayResultsProps) {
   const { t, locale } = useI18n();
-  const date = (value: string) => new Date(value).toLocaleDateString(locale, { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit' });
   const fullDate = (value: string) => new Date(value).toLocaleDateString(locale, { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric' });
   const title = kind === 'segment' ? t.stats.betweenStopsTitle : t.stats.routeDelayTitle;
   if (!rows.length) return <p className="py-8 text-center text-sm text-subtle">{t.tables.noDelayData}</p>;
@@ -152,7 +151,7 @@ export default function DelayResults({ rows, tripsAnalyzed, kind }: DelayResults
                 </th>
                 <td className="px-3 py-2"><span className="inline-block max-w-full break-words rounded-md bg-overlay/5 px-2 py-1 text-xs font-semibold text-body">{row.vehicleNumber}</span></td>
                 <td className="px-3 py-2 font-medium tabular-nums text-body">
-                  <time dateTime={row.fromEventTime} title={fullDate(row.fromEventTime)}>{date(row.fromEventTime)}</time>
+                  <time dateTime={row.fromEventTime}>{fullDate(row.fromEventTime)}</time>
                 </td>
                 <td className="px-3 py-2 text-muted"><TimePair from={row.fromPlannedTime} to={row.toPlannedTime} /></td>
                 <td className="px-3 py-2 font-semibold text-ink"><TimePair from={row.fromEventTime} to={row.toEventTime} /></td>

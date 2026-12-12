@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { MapContainer, Pane, TileLayer, ZoomControl, useMapEvent } from 'react-leaflet';
+import { MapContainer, Pane, TileLayer, useMapEvent } from 'react-leaflet';
+import MapZoomControl from './MapZoomControl';
 import { useVehicleCache } from '../hooks/useVehicleCache';
 import { useUpcomingStops } from '../hooks/useUpcomingStops';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -140,11 +141,7 @@ export default function LiveMap({ mobilePanel, onMobilePanelChange }: LiveMapPro
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <ZoomControl
-            position="topright"
-            zoomInText='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>'
-            zoomOutText='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14"/></svg>'
-          />
+          <MapZoomControl />
 
           {currentSelected && <DeselectOnMapClick onClose={handleClose} />}
           <Pane name="trip-route" className="trip-route" style={{ zIndex: 410 }}>

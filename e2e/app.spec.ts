@@ -139,9 +139,8 @@ test('statistics validate input, save filters and show actual event dates', asyn
     : page.getByRole('table', { name: 'Opóźnienia między przystankami', exact: true });
   await expect(result).toContainText('Pędzichów');
   await expect(result).toContainText('+2 min 29 sek');
-  const actualDate = info.project.name === 'mobile' ? result.locator('dl time') : result.locator('time[title]');
+  const actualDate = result.getByText('04.11.2026', { exact: true });
   await expect(actualDate).toHaveAttribute('datetime', '2026-11-03T23:05:00Z');
-  await expect(actualDate).toHaveText(info.project.name === 'mobile' ? '04.11.2026' : '04.11');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Punktualność', exact: true })).toBeVisible();
   await expect(page.locator('#start-hero')).toHaveValue('2026-03-12');

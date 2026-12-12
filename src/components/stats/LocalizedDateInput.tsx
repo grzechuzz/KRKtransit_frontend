@@ -35,7 +35,7 @@ export default function LocalizedDateInput({
   };
 
   return (
-    <div className={`relative ${className}`} onClick={openPicker}>
+    <div className={`relative @container ${className}`} onClick={openPicker}>
       <input
         ref={inputRef}
         id={id}
@@ -50,9 +50,10 @@ export default function LocalizedDateInput({
       />
       <div
         aria-hidden="true"
-        className="flex h-full w-full items-center justify-between gap-2 rounded-lg border border-overlay/10 bg-field px-3 text-sm text-ink transition-colors"
+        className="flex h-full w-full items-center justify-between gap-2 rounded-lg border border-overlay/10 bg-field px-3 text-sm text-ink transition-colors @max-[144px]:gap-1 @max-[144px]:px-1.5 @max-[132px]:text-[13px] @max-[116px]:text-xs"
       >
-        <span className="truncate">{formatDateLabel(value, locale)}</span>
+        <span className="truncate @max-[132px]:hidden">{formatDateLabel(value, locale)}</span>
+        <span className="hidden truncate @max-[132px]:block">{formatDateLabel(value, locale, true)}</span>
         <svg
           className="h-4 w-4 shrink-0 text-subtle"
           fill="none"
