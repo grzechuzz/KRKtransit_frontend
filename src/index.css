@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* Match the 300–700 weights available in the original Inter stylesheet. */
+@theme {
+  --font-weight-thin: 300;
+  --font-weight-extralight: 300;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+}
+
 :root {
   color-scheme: dark;
   --app-canvas: #030712;
@@ -74,7 +82,7 @@ html, body, #root {
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
   background-color: var(--app-canvas);
   color: var(--app-ink);
 }
@@ -171,7 +179,7 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 .stats-delay-map .delay-map-tooltip {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
   width: 16rem;
   max-width: min(16rem, calc(100vw - 4rem));
   padding: 10px 12px;
