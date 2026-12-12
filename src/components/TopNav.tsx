@@ -58,9 +58,8 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
           </svg>
         </button>
 
-        {/* Brand — click goes to home */}
         <button
-          onClick={() => handleNavigate('home')}
+          onClick={() => handleNavigate('map')}
           className="min-w-0 flex-1 cursor-pointer text-left min-[1100px]:mr-5 min-[1100px]:flex-none"
         >
           <span className="whitespace-nowrap text-base font-black uppercase tracking-wide text-ink min-[380px]:text-xl lg:text-2xl">
@@ -95,7 +94,6 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
             type="button"
             onClick={toggleTheme}
             aria-label={themeLabel}
-            title={themeLabel}
             className="flex h-11 w-10 touch-manipulation cursor-pointer items-center justify-center rounded-xl border border-overlay/10 bg-surface text-accent transition-colors hover:bg-raised sm:w-11"
           >
             {theme === 'dark' ? (

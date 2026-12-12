@@ -34,7 +34,7 @@ for (const language of ['pl', 'en'] as const) {
         headers: { 'access-control-allow-origin': '*' },
       }));
 
-      await page.goto('/map');
+      await page.goto('/');
       // Use the same line for every source so a frontend line list cannot choose the label.
       await page.locator('.leaflet-marker-icon').filter({ hasText: '304' }).click();
       if (info.project.name === 'mobile') {

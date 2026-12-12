@@ -23,11 +23,6 @@ const pl = {
     delayMap: 'MAPA OPÓŹNIEŃ',
     info: 'INFORMACJE',
   },
-  home: {
-    description: 'Śledź pojazdy komunikacji miejskiej w Krakowie w czasie rzeczywistym i analizuj statystyki punktualności.',
-    mapCta: 'Mapa live',
-    statsCta: 'Statystyki',
-  },
   map: {
     apiConnectionError: 'Błąd połączenia z API',
     staleVehiclesWarning: 'Nie można odświeżyć pozycji. Widoczne pojazdy mogą być nieaktualne.',
@@ -316,11 +311,6 @@ const en: Dictionary = {
     map: 'LIVE MAP',
     stats: 'STATISTICS',
     info: 'INFO',
-  },
-  home: {
-    description: 'Track Kraków public transport vehicles in real time and analyse punctuality statistics.',
-    mapCta: 'Live map',
-    statsCta: 'Statistics',
   },
   map: {
     apiConnectionError: 'API connection error',

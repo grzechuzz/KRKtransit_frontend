@@ -2,8 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Page } from '../types/pages';
 
 const PATHS: Record<Page, string> = {
-  home: '/',
-  map: '/map',
+  map: '/',
   stats: '/stats',
   delayMap: '/delay-map',
   info: '/about',
@@ -13,21 +12,32 @@ const listeners = new Set<() => void>();
 
 function getPage(): Page {
   switch (window.location.pathname.replace(/\/+$/, '')) {
-    case '/map': return 'map';
     case '/stats': return 'stats';
     case '/delay-map': return 'delayMap';
     case '/about':
     case '/info': return 'info';
-    default: return 'home';
+    default: return 'map';
+  }
+}
+
+function redirectLegacyMap() {
+  const { pathname, search, hash } = window.location;
+  if (pathname.replace(/\/+$/, '') === '/map') {
+    window.history.replaceState(window.history.state, '', PATHS.map + search + hash);
   }
 }
 
 function subscribe(onChange: () => void) {
+  redirectLegacyMap();
+  const onPopState = () => {
+    redirectLegacyMap();
+    onChange();
+  };
   listeners.add(onChange);
-  window.addEventListener('popstate', onChange);
+  window.addEventListener('popstate', onPopState);
   return () => {
     listeners.delete(onChange);
-    window.removeEventListener('popstate', onChange);
+    window.removeEventListener('popstate', onPopState);
   };
 }
 
