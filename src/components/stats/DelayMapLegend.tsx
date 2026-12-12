@@ -38,7 +38,7 @@ export default function DelayMapLegend() {
       </button>
       {open && (
         <div id={panelId} role="region" aria-label={t.lineFilter.legend} className="pointer-events-auto mt-2 min-h-0 w-full overflow-y-auto overscroll-contain rounded-xl border border-overlay/10 bg-surface/95 p-4 shadow-panel backdrop-blur-sm [scrollbar-width:thin]">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-subtle">{t.delayMap.legendTitle}</p>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-subtle">{t.delayMap.legendTitle}</p>
           <ul className="space-y-2.5 text-xs text-body">
             {[...DELAY_MAP_SCALE, { key: 'missing' as const, color: NO_MEASUREMENTS_COLOR }].map(item => (
               <li key={item.key} className="flex items-center gap-2.5">

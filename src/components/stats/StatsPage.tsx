@@ -50,7 +50,7 @@ function MethodologyAccordion({ children }: { children: React.ReactNode }) {
       >
         <div className="flex items-center gap-3">
           <div className="h-7 w-1.5 shrink-0 -skew-x-12 rounded-full bg-blue-500 shadow-lg shadow-blue-500/30" />
-          <h2 className="text-lg font-black uppercase tracking-wide text-ink sm:text-xl">
+          <h2 className="text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
             {t.stats.methodologyTitle}
           </h2>
           <svg
@@ -177,7 +177,7 @@ export default function StatsPage() {
         <div className="flex min-h-[60vh] flex-col items-center justify-center">
           <form onSubmit={submit} className="w-full max-w-lg">
             <div className="rounded-2xl border border-overlay/5 bg-gradient-to-b from-overlay/[0.04] to-transparent p-6 shadow-panel sm:p-10">
-              <h1 className="mb-1 text-center text-2xl font-black uppercase tracking-wide text-ink sm:text-4xl">
+              <h1 className="mb-1 text-center text-2xl font-bold uppercase tracking-wide text-ink sm:text-4xl">
                 {t.stats.title}
               </h1>
               <p className="mb-8 text-center text-xs text-subtle">

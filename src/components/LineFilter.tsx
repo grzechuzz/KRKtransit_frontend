@@ -82,7 +82,11 @@ export default function LineFilter({
   }, [isOpen, onToggleOpen]);
 
   return (
-    <div ref={container} className="absolute top-4 left-4 z-[1000] flex flex-col" data-line-filter-open={isOpen}>
+    <div
+      ref={container}
+      className={`absolute top-4 left-4 z-[1000] flex flex-col ${legendOpen ? 'max-h-[calc(100%-5rem)]' : ''}`}
+      data-line-filter-open={isOpen}
+    >
       <div className="flex shrink-0 gap-2">
         <button
           ref={trigger}
@@ -124,20 +128,20 @@ export default function LineFilter({
       )}
 
       {legendOpen && (
-        <div className="mt-2 w-64 rounded-xl bg-surface/95 p-4 shadow-panel backdrop-blur-sm sm:w-72">
+        <div className="mt-2 w-64 overflow-y-auto overscroll-contain rounded-xl bg-surface/95 p-4 shadow-panel backdrop-blur-sm sm:w-72">
           {legend.map((group, gi) => (
             <div key={group.group} className={gi > 0 ? 'mt-3 border-t border-overlay/5 pt-3' : ''}>
-              <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-subtle">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-subtle">
                 {group.group}
               </p>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {group.items.map((cat) => (
                   <div key={cat.range} className="flex items-center gap-2.5">
                     <span
-                      className="inline-block h-3 w-3 shrink-0 rounded-full shadow-sm"
-                      style={{ backgroundColor: cat.color, boxShadow: `0 0 6px ${cat.color}66` }}
+                      className="inline-block h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: cat.color }}
                     />
-                    <span className="text-xs text-body">{cat.label}</span>
+                    <span className="text-[13px] leading-4 text-body">{cat.label}</span>
                   </div>
                 ))}
               </div>

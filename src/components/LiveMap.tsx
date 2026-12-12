@@ -133,14 +133,18 @@ export default function LiveMap({ mobilePanel, onMobilePanelChange }: LiveMapPro
           minZoom={MIN_ZOOM}
           maxBounds={MAX_BOUNDS}
           maxBoundsViscosity={1.0}
-          className="h-full w-full"
+          className="live-map h-full w-full"
           zoomControl={false}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <ZoomControl position="topright" />
+          <ZoomControl
+            position="topright"
+            zoomInText='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>'
+            zoomOutText='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14"/></svg>'
+          />
 
           {currentSelected && <DeselectOnMapClick onClose={handleClose} />}
           <Pane name="trip-route" className="trip-route" style={{ zIndex: 410 }}>
@@ -175,7 +179,7 @@ export default function LiveMap({ mobilePanel, onMobilePanelChange }: LiveMapPro
           />
         </div>
 
-        <div className={`absolute bottom-4 left-4 z-[1000] max-w-[calc(100vw-2rem)] rounded-xl bg-surface/90 px-4 py-2 text-sm text-body backdrop-blur-sm transition-opacity ${filterOpen ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+        <div className={`absolute bottom-4 left-4 z-[1000] max-w-[calc(100vw-2rem)] rounded-xl bg-surface/90 px-4 py-2 text-sm text-body shadow-lg backdrop-blur-sm transition-opacity ${filterOpen ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
           {isLoading && !vehicles.length && t.map.loadingVehicles}
           {connectionErrorMessage && <span role="status" className={`block max-w-sm ${vehicles.length ? 'text-warning' : 'text-negative'}`}>{connectionErrorMessage}</span>}
           {vehicles.length > 0 && (

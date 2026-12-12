@@ -12,7 +12,7 @@ export default function InfoPage() {
           <div className="mb-4">
             <div className="flex items-center gap-3">
               <div className="w-1.5 self-stretch -skew-x-12 rounded-full bg-blue-500 shadow-lg shadow-blue-500/30" />
-              <h2 className="text-lg font-black uppercase tracking-wide text-ink sm:text-xl">
+              <h2 className="text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
                 {t.info.arrivalPredictionsTitle}
               </h2>
             </div>
@@ -29,7 +29,7 @@ export default function InfoPage() {
           <div className="mb-4">
             <div className="flex items-center gap-3">
               <div className="w-1.5 self-stretch -skew-x-12 rounded-full bg-blue-500 shadow-lg shadow-blue-500/30" />
-              <h2 className="text-lg font-black uppercase tracking-wide text-ink sm:text-xl">
+              <h2 className="text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
                 {t.info.sourcesTitle}
               </h2>
             </div>
@@ -71,7 +71,7 @@ export default function InfoPage() {
           <div className="mb-4">
             <div className="flex items-center gap-3">
               <div className="w-1.5 self-stretch -skew-x-12 rounded-full bg-blue-500 shadow-lg shadow-blue-500/30" />
-              <h2 className="text-lg font-black uppercase tracking-wide text-ink sm:text-xl">
+              <h2 className="text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
                 {t.info.privacyTitle}
               </h2>
             </div>

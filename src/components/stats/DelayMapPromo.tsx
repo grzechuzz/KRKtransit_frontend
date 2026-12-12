@@ -19,7 +19,7 @@ export default function DelayMapPromo({ query }: { query: LineStatsQuery }) {
       <SectionHeader title={t.delayMap.title} subtitle={t.delayMap.subtitle} />
       <div className="delay-map-promo group grid overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-surface to-surface shadow-panel transition-colors hover:border-blue-500/40 motion-reduce:transition-none md:grid-cols-[1.1fr_1fr]">
         <div className="px-6 pt-6 sm:px-8 sm:pt-8 md:col-start-1 md:row-start-1">
-          <h3 className="max-w-lg text-2xl font-black leading-tight text-ink sm:text-3xl">{t.delayMap.promoTitle}</h3>
+          <h3 className="max-w-lg text-2xl font-bold leading-tight text-ink sm:text-3xl">{t.delayMap.promoTitle}</h3>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">{t.delayMap.promoDescription}</p>
         </div>
         <div className="relative flex min-w-0 items-center justify-center px-6 pt-6 md:col-start-2 md:row-span-2 md:row-start-1 md:py-6">

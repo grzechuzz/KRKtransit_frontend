@@ -52,10 +52,14 @@ const pl = {
   },
   vehiclePanel: {
     close: 'Zamknij',
-    position: 'Pozycja',
-    updated: 'Aktualizacja',
-    secondsAgo: (seconds: number) => `${seconds} sek temu`,
-    minutesAgo: (minutes: number, seconds: number) => `${minutes} min ${seconds} sek temu`,
+    updatedAgo: (seconds: number) => seconds < 60
+      ? `${seconds} s temu`
+      : `${Math.floor(seconds / 60)} min ${seconds % 60} s temu`,
+    delayHint: 'Prognoza dla najbliższego przystanku',
+    onTime: 'Punktualnie',
+    lateCaption: 'opóźnienia',
+    earlyCaption: 'przed czasem',
+    arrivesIn: (minutes: number) => minutes < 1 ? '< 1 min' : `za ${minutes} min`,
     upcomingStops: 'Najbliższe przystanki',
     expandStops: 'Rozwiń',
     collapseStops: 'Zwiń',
@@ -343,10 +347,14 @@ const en: Dictionary = {
   },
   vehiclePanel: {
     close: 'Close',
-    position: 'Position',
-    updated: 'Updated',
-    secondsAgo: (seconds: number) => `${seconds}s ago`,
-    minutesAgo: (minutes: number, seconds: number) => `${minutes}m ${seconds}s ago`,
+    updatedAgo: (seconds: number) => seconds < 60
+      ? `${seconds}s ago`
+      : `${Math.floor(seconds / 60)} min ${seconds % 60}s ago`,
+    delayHint: 'Forecast for the next stop',
+    onTime: 'On time',
+    lateCaption: 'late',
+    earlyCaption: 'early',
+    arrivesIn: (minutes: number) => minutes < 1 ? '< 1 min' : `in ${minutes} min`,
     upcomingStops: 'Upcoming stops',
     expandStops: 'Show',
     collapseStops: 'Hide',

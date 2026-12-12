@@ -77,7 +77,7 @@ export default function PunctualityRing({ data }: PunctualityRingProps) {
               />
               {/* Value */}
               <span
-                className={`text-base font-black sm:text-3xl ${cat.textColor}`}
+                className={`text-base font-bold sm:text-3xl ${cat.textColor}`}
               >
                 {values[cat.key].toFixed(1)}%
               </span>
