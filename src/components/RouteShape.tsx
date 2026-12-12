@@ -17,11 +17,12 @@ export default function RouteShape({ shapeId }: RouteShapeProps) {
 
   return (
     <Polyline
+      interactive={false}
       positions={positions}
       pathOptions={{
         color: '#3b82f6',
         weight: 4,
-        opacity: 0.8,
+        opacity: 1,
         dashArray: '8 4',
       }}
     />

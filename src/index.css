@@ -164,6 +164,60 @@ input[type="date"]:focus + [aria-hidden="true"],
   background: var(--app-raised);
 }
 
+.live-vehicle:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.live-vehicle:focus-visible {
+  border-radius: 50%;
+  outline-offset: -8px;
+}
+
+/* Scale the drawing only. Leaflet positions the outer hit target via transform. */
+.live-vehicle[data-dimmed] {
+  opacity: 0.4;
+  --vehicle-scale: 0.75;
+}
+
+:root[data-theme="dark"] .live-vehicle[data-dimmed] circle {
+  stroke: var(--vehicle-outline, var(--app-control));
+}
+
+.live-vehicle > svg {
+  display: block;
+  transform: scale(var(--vehicle-scale, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-vehicle {
+    transition: opacity 150ms ease;
+  }
+
+  .live-vehicle > svg {
+    transition: transform 150ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .live-vehicle:not(.is-selected):hover {
+    opacity: 1;
+    --vehicle-scale: 1;
+    --vehicle-outline: white;
+    z-index: 3000000 !important;
+  }
+}
+
+.live-vehicle:not(.is-selected):focus-visible {
+  opacity: 1;
+  --vehicle-scale: 1;
+  --vehicle-outline: white;
+  z-index: 3000000 !important;
+}
+
+.live-vehicle.is-selected {
+  z-index: 4000000 !important;
+}
+
 :root:not([data-theme="light"]) .leaflet-tile-pane {
   filter: invert(0.92) hue-rotate(180deg) brightness(0.9) contrast(1.12) saturate(0.55);
 }

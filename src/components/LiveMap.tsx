@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet';
+import { MapContainer, Pane, TileLayer, ZoomControl, useMapEvent } from 'react-leaflet';
 import { useVehicleCache } from '../hooks/useVehicleCache';
 import { useUpcomingStops } from '../hooks/useUpcomingStops';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -21,6 +21,11 @@ const MAX_BOUNDS = L.latLngBounds(
   L.latLng(49.0, 18.5),
   L.latLng(51.0, 21.5),
 );
+
+function DeselectOnMapClick({ onClose }: { onClose: () => void }) {
+  useMapEvent('click', onClose);
+  return null;
+}
 
 interface LiveMapProps {
   mobilePanel: MobilePanel;
@@ -137,19 +142,20 @@ export default function LiveMap({ mobilePanel, onMobilePanelChange }: LiveMapPro
           />
           <ZoomControl position="topright" />
 
-          {currentSelected?.shape_id && (
-            <RouteShape shapeId={currentSelected.shape_id} />
-          )}
-
-          {currentSelected && (
-            <TripStops tripId={currentSelected.trip_id} />
-          )}
+          {currentSelected && <DeselectOnMapClick onClose={handleClose} />}
+          <Pane name="trip-route" className="trip-route" style={{ zIndex: 410 }}>
+            {currentSelected?.shape_id && <RouteShape shapeId={currentSelected.shape_id} />}
+          </Pane>
+          <Pane name="trip-stops" className="trip-stops" style={{ zIndex: 450 }}>
+            {currentSelected && <TripStops tripId={currentSelected.trip_id} />}
+          </Pane>
 
           {visibleVehicles.map((vehicle) => (
             <VehicleMarker
               key={vehicle.license_plate}
               vehicle={vehicle}
               isSelected={currentSelected?.license_plate === vehicle.license_plate}
+              selectedLine={currentSelected?.line_number}
               onSelect={handleSelect}
             />
           ))}

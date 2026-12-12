@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Marker } from 'react-leaflet';
 import L from 'leaflet';
 import { getLineColor } from './lineColors';
@@ -7,6 +7,7 @@ import type { Vehicle } from '../types/api';
 interface VehicleMarkerProps {
   vehicle: Vehicle;
   isSelected: boolean;
+  selectedLine?: string;
   onSelect: (vehicle: Vehicle) => void;
 }
 
@@ -43,27 +44,42 @@ function createVehicleIcon(lineNumber: string, isSelected: boolean, bearing: num
   const svg = `
     <svg width="${totalSize}" height="${totalSize}" viewBox="0 0 ${totalSize} ${totalSize}" xmlns="http://www.w3.org/2000/svg">
       ${arrowSvg}
+      ${isSelected ? `<circle cx="${center}" cy="${center}" r="${r + 0.25}" fill="none" stroke="#0f172a" stroke-width="1.5"/>` : ''}
       <circle cx="${center}" cy="${center}" r="${r - 2}" fill="${color}" stroke="${isSelected ? '#facc15' : '#fff'}" stroke-width="${isSelected ? 3 : 2}"/>
       <text x="${center}" y="${center + fontSize * 0.35}" text-anchor="middle" fill="white" font-size="${fontSize}" font-weight="700" font-family="system-ui, sans-serif">${lineNumber}</text>
     </svg>`;
 
   return L.divIcon({
     html: svg,
-    className: '',
+    className: isSelected ? 'live-vehicle is-selected' : 'live-vehicle',
     iconSize: [totalSize, totalSize],
     iconAnchor: [center, center],
   });
 }
 
-export default function VehicleMarker({ vehicle, isSelected, onSelect }: VehicleMarkerProps) {
+export default function VehicleMarker({ vehicle, isSelected, selectedLine, onSelect }: VehicleMarkerProps) {
+  const marker = useRef<L.Marker>(null);
+  const sameLine = vehicle.line_number === selectedLine;
+  const dimmed = selectedLine != null && !sameLine;
+  // Leaflet reuses the marker div when its SVG changes.
+  useEffect(() => {
+    marker.current?.getElement()?.toggleAttribute('data-dimmed', dimmed);
+  }, [dimmed]);
   const icon = useMemo(
     () => createVehicleIcon(vehicle.line_number, isSelected, vehicle.bearing),
     [vehicle.line_number, isSelected, vehicle.bearing],
   );
 
+  const position = useMemo<L.LatLngTuple>(
+    () => [vehicle.latitude, vehicle.longitude],
+    [vehicle.latitude, vehicle.longitude],
+  );
+
   return (
     <Marker
-      position={[vehicle.latitude, vehicle.longitude]}
+      ref={marker}
+      position={position}
+      zIndexOffset={sameLine ? 2_000_000 : 0}
       icon={icon}
       eventHandlers={{ click: () => onSelect(vehicle) }}
     />
