@@ -1,4 +1,5 @@
-import { CircleMarker, Pane, Tooltip } from 'react-leaflet';
+import { useState } from 'react';
+import { CircleMarker, Tooltip, useMap, useMapEvent } from 'react-leaflet';
 import { useTripStops } from '../hooks/useTripStops';
 import MapStopDot from './MapStopDot';
 
@@ -8,19 +9,24 @@ interface TripStopsProps {
 
 export default function TripStops({ tripId }: TripStopsProps) {
   const { data } = useTripStops(tripId);
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvent('zoomend', () => setZoom(map.getZoom()));
+  const radius = Math.max(2, Math.min(6, zoom - 8));
 
   if (!data?.stops.length) return null;
 
   return (
-    <Pane name="trip-stops" style={{ zIndex: 450 }}>
+    <>
       {data.stops.map((stop) => {
         if (stop.latitude == null || stop.longitude == null) return null;
         const stopNumber = stop.stop_desc?.trim();
 
         return (
           <span key={`${stop.stop_id}-${stop.sequence}`}>
-            {/* Invisible larger hit area for easier tapping */}
+            {/* Keep the larger tap target from dismissing the selected trip. */}
             <CircleMarker
+              bubblingMouseEvents={false}
               center={[stop.latitude, stop.longitude]}
               radius={18}
               pathOptions={{
@@ -34,10 +40,10 @@ export default function TripStops({ tripId }: TripStopsProps) {
               </Tooltip>
             </CircleMarker>
             {/* Visible dot */}
-            <MapStopDot center={[stop.latitude, stop.longitude]} />
+            <MapStopDot center={[stop.latitude, stop.longitude]} radius={radius} />
           </span>
         );
       })}
-    </Pane>
+    </>
   );
 }
