@@ -6,6 +6,25 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('loads Inter with Polish characters from the app origin', async ({ page }) => {
+  const fontRequests: URL[] = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (request.resourceType() === 'font' || url.hostname === 'fonts.googleapis.com') {
+      fontRequests.push(url);
+    }
+  });
+  await page.goto('/about');
+  const faces = await page.evaluate(async () => {
+    const family = getComputedStyle(document.body).fontFamily;
+    const loaded = await document.fonts.load(`700 16px ${family}`, 'Zażółć gęślą jaźń');
+    return loaded.map(face => face.family);
+  });
+  expect(faces).toContain('Inter Variable');
+  expect(fontRequests.length).toBeGreaterThan(0);
+  for (const url of fontRequests) expect(url.origin).toBe(new URL(page.url()).origin);
+});
+
 test('direct routes, history, theme and language survive reloads', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/map/?line=304#live');

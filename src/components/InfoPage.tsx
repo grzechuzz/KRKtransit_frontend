@@ -131,9 +131,6 @@ export default function InfoPage() {
               <p>{t.info.externalServicesBody}</p>
               <ul className="mt-2 list-inside list-disc space-y-1 text-subtle">
                 <li>
-                  <span className="text-muted">Google Fonts:</span> {t.info.googleFonts}
-                </li>
-                <li>
                   <span className="text-muted">OpenStreetMap:</span> {t.info.openStreetMap}
                 </li>
               </ul>
