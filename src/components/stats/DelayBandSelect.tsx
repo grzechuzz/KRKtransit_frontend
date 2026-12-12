@@ -134,7 +134,7 @@ export default function DelayBandSelect({ value, onChange }: { value: DelayBand;
         aria-expanded={open} aria-haspopup="listbox" aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? `${listId}-${BANDS[activeIndex]}` : undefined} data-value={value}
         onClick={() => { if (open) setOpen(false); else openList(); }} onKeyDown={handleKeyDown}
-        className={`flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none ${open ? 'border-blue-500/40 ring-1 ring-blue-500/20' : 'border-overlay/10 hover:border-overlay/20 hover:bg-raised'}`}>
+        className={`flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none ${open ? 'border-transparent' : 'border-overlay/10 hover:border-overlay/20 hover:bg-raised'}`}>
         <span className="min-w-0 flex-1 truncate font-semibold text-ink">
           {t.delayMap.bands[value]}
         </span>

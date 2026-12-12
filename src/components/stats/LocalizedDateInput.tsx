@@ -46,11 +46,11 @@ export default function LocalizedDateInput({
         min={min}
         max={max}
         onChange={(e) => onChange(e.target.value)}
-        className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 [color-scheme:inherit]"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [color-scheme:inherit]"
       />
       <div
         aria-hidden="true"
-        className="flex h-full w-full items-center justify-between gap-2 rounded-lg border border-overlay/10 bg-field px-3 text-sm text-ink outline-none transition peer-focus:border-blue-500 peer-focus:ring-1 peer-focus:ring-blue-500"
+        className="flex h-full w-full items-center justify-between gap-2 rounded-lg border border-overlay/10 bg-field px-3 text-sm text-ink transition-colors"
       >
         <span className="truncate">{formatDateLabel(value, locale)}</span>
         <svg
