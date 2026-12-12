@@ -31,6 +31,9 @@ const pl = {
   },
   lineFilter: {
     filter: 'Filtr linii',
+    search: 'Szukaj linii',
+    clearSearch: 'Wyczyść wyszukiwanie',
+    noResults: 'Nie znaleziono linii',
     legend: 'Legenda',
     all: 'Wszystkie',
     clear: 'Odznacz',
@@ -319,6 +322,9 @@ const en: Dictionary = {
   },
   lineFilter: {
     filter: 'Line filter',
+    search: 'Search lines',
+    clearSearch: 'Clear search',
+    noResults: 'No lines found',
     legend: 'Legend',
     all: 'All',
     clear: 'Clear',
