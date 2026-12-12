@@ -13,3 +13,16 @@ export function getLineColor(lineNumber: string): string {
   if (num >= 900 && num <= 999) return '#6d28d9';
   return '#6366f1';
 }
+
+// Darker shades of the colours that are too light for white badge text (WCAG AA, 4.5:1).
+const BADGE_COLORS: Record<string, string> = {
+  '#16a34a': '#15803d',
+  '#ea580c': '#c2410c',
+  '#0891b2': '#0e7490',
+  '#6366f1': '#4f46e5',
+};
+
+export function getLineBadgeColor(lineNumber: string): string {
+  const color = getLineColor(lineNumber);
+  return BADGE_COLORS[color] ?? color;
+}

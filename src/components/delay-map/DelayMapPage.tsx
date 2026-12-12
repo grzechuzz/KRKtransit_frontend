@@ -68,7 +68,7 @@ export default function DelayMapPage() {
         <header className="mb-5">
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="h-8 w-1.5 shrink-0 -skew-x-12 rounded-full bg-blue-500 shadow-lg shadow-blue-500/30" />
-            <h1 className="text-2xl font-black uppercase tracking-wide text-ink sm:text-3xl">{t.delayMap.title}</h1>
+            <h1 className="text-2xl font-bold uppercase tracking-wide text-ink sm:text-3xl">{t.delayMap.title}</h1>
           </div>
           <p className="mt-2 text-xs text-subtle sm:text-sm">{t.delayMap.description}</p>
           <div aria-hidden="true" className="mt-3 h-px bg-gradient-to-r from-blue-500/40 via-blue-500/10 to-transparent" />

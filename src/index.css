@@ -1,14 +1,6 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* Match the 300–700 weights available in the original Inter stylesheet. */
-@theme {
-  --font-weight-thin: 300;
-  --font-weight-extralight: 300;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 700;
-}
-
 :root {
   color-scheme: dark;
   --app-canvas: #030712;
@@ -228,15 +220,41 @@ input[type="date"]:focus + [aria-hidden="true"],
   }
 }
 
-.leaflet-control-zoom a {
+.stats-delay-map .leaflet-control-zoom a {
   background-color: var(--app-surface) !important;
   color: var(--app-body) !important;
   border-color: var(--app-control) !important;
 }
 
-.leaflet-control-zoom a:hover {
+.stats-delay-map .leaflet-control-zoom a:hover {
   background-color: var(--app-raised) !important;
   color: var(--app-ink) !important;
+}
+
+.live-map .leaflet-control-zoom {
+  @apply mt-4 mr-4 overflow-hidden rounded-lg border-0 bg-surface/90 shadow-lg backdrop-blur-sm;
+}
+
+.live-map .leaflet-control-zoom a {
+  @apply flex size-9 items-center justify-center rounded-none border-0 bg-transparent text-ink transition-colors;
+  box-sizing: border-box;
+}
+
+.live-map .leaflet-control-zoom-in {
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--app-overlay) 10%, transparent);
+}
+
+.live-map .leaflet-control-zoom a:not(.leaflet-disabled):hover {
+  @apply bg-raised/90;
+}
+
+.live-map .leaflet-control-zoom a:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: -3px;
+}
+
+.live-map .leaflet-control-zoom a.leaflet-disabled {
+  @apply text-muted;
 }
 
 .leaflet-tooltip,

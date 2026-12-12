@@ -13,6 +13,7 @@ interface VehicleMarkerProps {
 
 function createVehicleIcon(lineNumber: string, isSelected: boolean, bearing: number | null) {
   const color = getLineColor(lineNumber);
+  const ringColor = isSelected ? '#facc15' : '#fff';
   const circleSize = isSelected ? 36 : 28;
   const r = circleSize / 2;
   const fontSize = lineNumber.length > 2 ? 11 : 13;
@@ -32,20 +33,23 @@ function createVehicleIcon(lineNumber: string, isSelected: boolean, bearing: num
 
     // Two base points spread perpendicular to the bearing
     const baseDist = r - 2;
-    const spread = 0.35;
+    const spread = isSelected ? 0.48 : 0.35;
     const bx1 = center + Math.cos(rad - spread) * baseDist;
     const by1 = center + Math.sin(rad - spread) * baseDist;
     const bx2 = center + Math.cos(rad + spread) * baseDist;
     const by2 = center + Math.sin(rad + spread) * baseDist;
 
-    arrowSvg = `<polygon points="${tipX},${tipY} ${bx1},${by1} ${bx2},${by2}" fill="${color}" opacity="0.9"/>`;
+    const arrowStyle = isSelected
+      ? `fill="${ringColor}" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"`
+      : `fill="${color}" opacity="0.9"`;
+    arrowSvg = `<polygon points="${tipX},${tipY} ${bx1},${by1} ${bx2},${by2}" ${arrowStyle}/>`;
   }
 
   const svg = `
     <svg width="${totalSize}" height="${totalSize}" viewBox="0 0 ${totalSize} ${totalSize}" xmlns="http://www.w3.org/2000/svg">
       ${arrowSvg}
       ${isSelected ? `<circle cx="${center}" cy="${center}" r="${r + 0.25}" fill="none" stroke="#0f172a" stroke-width="1.5"/>` : ''}
-      <circle cx="${center}" cy="${center}" r="${r - 2}" fill="${color}" stroke="${isSelected ? '#facc15' : '#fff'}" stroke-width="${isSelected ? 3 : 2}"/>
+      <circle cx="${center}" cy="${center}" r="${r - 2}" fill="${color}" stroke="${ringColor}" stroke-width="${isSelected ? 3 : 2}"/>
       <text x="${center}" y="${center + fontSize * 0.35}" text-anchor="middle" fill="white" font-size="${fontSize}" font-weight="700" font-family="system-ui, sans-serif">${lineNumber}</text>
     </svg>`;
 

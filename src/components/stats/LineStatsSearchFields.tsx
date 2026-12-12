@@ -16,7 +16,7 @@ export default function LineStatsSearchFields({ search, compact = false, action 
       <div className={compact ? 'grid items-end gap-3 sm:grid-cols-[minmax(100px,1fr)_minmax(0,2fr)]' : 'space-y-4'}>
         <div>
           <label htmlFor={`line-${prefix}`} className={labelClassName}>{t.stats.lineNumber}</label>
-          <input id={`line-${prefix}`} type="text" value={draft.line} onChange={event => search.setLine(event.target.value)} aria-invalid={lineInvalid} aria-describedby={lineInvalid ? `line-error-${prefix}` : undefined} placeholder="304" maxLength={MAX_LINE_LENGTH} autoComplete="off" className={`${compact ? 'h-11 px-3 text-sm' : 'h-14 px-5 text-2xl sm:text-3xl'} w-full appearance-none rounded-lg border border-overlay/10 bg-field font-black text-ink shadow-none transition-colors placeholder:text-subtle/60`} />
+          <input id={`line-${prefix}`} type="text" value={draft.line} onChange={event => search.setLine(event.target.value)} aria-invalid={lineInvalid} aria-describedby={lineInvalid ? `line-error-${prefix}` : undefined} placeholder="304" maxLength={MAX_LINE_LENGTH} autoComplete="off" className={`${compact ? 'h-11 px-3 text-sm' : 'h-14 px-5 text-2xl sm:text-3xl'} w-full appearance-none rounded-lg border border-overlay/10 bg-field font-bold text-ink shadow-none transition-colors placeholder:text-subtle/60`} />
         </div>
         <fieldset className="min-w-0">
           <legend className={compact ? 'sr-only' : 'mb-1.5 text-xs font-medium uppercase tracking-widest text-subtle'}>{t.stats.dateRange}</legend>

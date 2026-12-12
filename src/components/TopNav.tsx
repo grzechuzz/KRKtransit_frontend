@@ -16,6 +16,7 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
   const { language, setLanguage, t } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const themeLabel = theme === 'dark' ? t.theme.switchToLight : t.theme.switchToDark;
+  const controlClass = 'flex size-11 touch-manipulation cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-overlay/5 active:bg-overlay/10';
 
   const navItems: { page: Page; label: string }[] = [
     { page: 'map', label: t.nav.map },
@@ -62,7 +63,7 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
           onClick={() => handleNavigate('map')}
           className="min-w-0 flex-1 cursor-pointer text-left min-[1100px]:mr-5 min-[1100px]:flex-none"
         >
-          <span className="whitespace-nowrap text-base font-black uppercase tracking-wide text-ink min-[380px]:text-xl lg:text-2xl">
+          <span className="whitespace-nowrap text-base font-bold uppercase tracking-wide text-ink min-[380px]:text-xl lg:text-2xl">
             KRK
             <span className="ml-1 font-light tracking-wider text-accent">TRANSIT</span>
           </span>
@@ -89,24 +90,25 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 sm:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 sm:gap-2 min-[1100px]:gap-1">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={themeLabel}
-            className="flex h-11 w-10 touch-manipulation cursor-pointer items-center justify-center rounded-xl border border-overlay/10 bg-surface text-accent transition-colors hover:bg-raised sm:w-11"
+            className={`${controlClass} text-accent min-[1100px]:[&>svg]:size-6`}
           >
             {theme === 'dark' ? (
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
               </svg>
             ) : (
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9.1 3.3a9 9 0 1 0 11.6 11.6 9 9 0 0 1-11.6-11.6Z" />
               </svg>
             )}
           </button>
+          <span aria-hidden="true" className="hidden h-5 w-px bg-overlay/15 min-[1100px]:block" />
         <div className="relative">
           <button
             type="button"
@@ -116,13 +118,9 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
             }}
             aria-label={language === 'pl' ? t.language.switchToEnglish : t.language.switchToPolish}
             aria-expanded={languageMenuOpen}
-            className={`flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl border bg-surface/90 ring-1 ring-overlay/5 transition-colors hover:bg-raised sm:w-11 ${
-              languageMenuOpen
-                ? 'border-blue-400 shadow-blue-500/15'
-                : 'border-blue-500/25'
-            }`}
+            className={`${controlClass} aria-expanded:bg-overlay/5`}
           >
-            <FlagIcon language={language} />
+            <FlagIcon language={language} className="min-[1100px]:h-[18px] min-[1100px]:w-[27px]" />
           </button>
 
           {languageMenuOpen && (
@@ -186,13 +184,13 @@ export default function TopNav({ currentPage, onNavigate, mobileMenuOpen, onMobi
   );
 }
 
-function FlagIcon({ language }: { language: Language }) {
+function FlagIcon({ language, className = '' }: { language: Language; className?: string }) {
   return (
-    <span className="block h-5 w-7 overflow-hidden rounded-[3px] bg-white shadow-sm ring-1 ring-black/40" aria-hidden="true">
+    <span className={`block h-4 w-6 overflow-hidden rounded-[2px] ring-1 ring-overlay/20 ${className}`} aria-hidden="true">
       {language === 'pl' ? (
-        <svg viewBox="0 0 28 20" className="h-full w-full" role="img">
-          <rect width="28" height="10" fill="#fff" />
-          <rect y="10" width="28" height="10" fill="#dc143c" />
+        <svg viewBox="0 0 24 16" className="h-full w-full" role="img">
+          <rect width="24" height="8" fill="#fff" />
+          <rect y="8" width="24" height="8" fill="#dc143c" />
         </svg>
       ) : (
         <svg viewBox="0 0 60 40" className="h-full w-full" role="img">

@@ -3,11 +3,32 @@ import type { Vehicle } from '../types/api';
 import { useI18n } from '../i18n-core';
 import { ApiClientError } from '../api/client';
 import type { useUpcomingStops } from '../hooks/useUpcomingStops';
+import { delayMinutes, delayTone, type Tone } from '../utils/arrivalTiming';
+import { getLineBadgeColor } from './lineColors';
 
 interface VehiclePanelProps {
   vehicle: Vehicle;
   onClose: () => void;
   upcomingStops: ReturnType<typeof useUpcomingStops>;
+}
+
+const TONE_CLASS: Record<Tone, string> = {
+  early: 'text-violet-300 [[data-theme=light]_&]:text-violet-700',
+  positive: 'text-positive',
+  warning: 'text-warning',
+  delayed: 'text-orange-400 [[data-theme=light]_&]:text-orange-700',
+  negative: 'text-negative',
+};
+
+function useNow(intervalMs = 1000): number {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+
+  return now;
 }
 
 const arrivalTimeFormatter = new Intl.DateTimeFormat('pl-PL', {
@@ -22,6 +43,24 @@ function ArrivalTime({ value }: { value: string | null }) {
 
   // Intl omits seconds without rounding the original timestamp.
   return <time dateTime={value}>{arrivalTimeFormatter.format(new Date(value))}</time>;
+}
+
+function signedMinutes(minutes: number) {
+  return minutes > 0 ? `+${minutes}` : String(minutes);
+}
+
+function PredictedArrival({ value, scheduled }: { value: string | null; scheduled: string }) {
+  const minutes = value ? delayMinutes(scheduled, value) : 0;
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      <span className="text-[15px] font-bold text-accent-strong"><ArrivalTime value={value} /></span>
+      {minutes !== 0 && (
+        <sup className={`absolute top-0 left-full ml-0.5 text-[11px] leading-tight font-semibold ${TONE_CLASS[delayTone(minutes)]}`}>
+          {signedMinutes(minutes)}<span className="sr-only"> min</span>
+        </sup>
+      )}
+    </span>
+  );
 }
 
 function UpcomingStops({ query, defaultExpanded = true, compactCollapsed = false, expanded: controlledExpanded, onExpandedChange }: {
@@ -72,7 +111,7 @@ function UpcomingStops({ query, defaultExpanded = true, compactCollapsed = false
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={toggleExpanded}
-          className={`flex min-h-11 w-full touch-manipulation cursor-pointer items-center gap-2 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${showCompactButton ? 'rounded-xl border border-overlay/5 bg-canvas/25 px-3 font-medium text-strong hover:border-overlay/15 active:border-overlay/20 [[data-theme=light]_&]:bg-[#f8fafc]' : 'rounded-lg font-semibold text-ink hover:text-ink'}`}
+          className={`flex min-h-11 w-full touch-manipulation cursor-pointer items-center gap-2 py-2 text-left text-sm transition-colors focus-visible:-outline-offset-2! ${showCompactButton ? 'rounded-xl border border-overlay/5 bg-canvas/25 px-3 font-medium text-strong hover:border-overlay/15 active:border-overlay/20 [[data-theme=light]_&]:bg-[#f8fafc]' : 'rounded-lg px-1 font-semibold text-ink hover:text-ink'}`}
         >
           <span className="min-w-0 flex-1">{labels.upcomingStops}</span>
           {!showCompactButton && (
@@ -100,25 +139,25 @@ function UpcomingStops({ query, defaultExpanded = true, compactCollapsed = false
           <caption className="sr-only">{labels.upcomingStops}</caption>
           <thead>
             <tr className="text-xs text-muted">
-              <th scope="col" className="sticky top-0 z-10 bg-table px-3 py-2 text-left align-top font-medium">{labels.stop}</th>
-              <th scope="col" className="sticky top-0 z-10 w-16 bg-table py-2 text-center align-top font-medium">{labels.scheduled}</th>
-              <th scope="col" className="sticky top-0 z-10 w-20 bg-table py-2 pr-2 text-center align-top font-medium text-accent-strong">{labels.predicted}</th>
+              <th scope="col" className="sticky top-0 z-10 bg-table pl-3 py-2 text-left align-middle font-medium">{labels.stop}</th>
+              <th scope="col" className="sticky top-0 z-10 w-[3.75rem] bg-table py-2 text-center align-middle font-medium">{labels.scheduled}</th>
+              <th scope="col" className="sticky top-0 z-10 w-[6.25rem] bg-table py-2 text-center align-middle font-medium text-accent-strong">{labels.predicted}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-overlay/5">
             {data?.stops.map((stop) => (
-              <tr key={`${stop.stop_id}-${stop.sequence}`}>
-                <th scope="row" className="break-words px-3 py-2.5 text-left font-medium leading-snug text-strong">
+              <tr key={`${stop.stop_id}-${stop.sequence}`} className="h-10 align-middle leading-snug">
+                <th scope="row" className="break-words pl-3 py-2 text-left font-medium text-strong">
                   {stop.stop_name}
                   {stop.stop_desc && (
                     <span className="ml-1.5 inline-block text-xs font-normal text-muted">{stop.stop_desc}</span>
                   )}
                 </th>
-                <td className="py-2 text-center tabular-nums text-body">
+                <td className="py-2 text-center tabular-nums text-muted">
                   <ArrivalTime value={stop.scheduled_arrival} />
                 </td>
-                <td className="py-2 pr-2 text-center font-semibold tabular-nums text-accent-strong">
-                  <ArrivalTime value={stop.predicted_arrival} />
+                <td className="py-2 text-center tabular-nums">
+                  <PredictedArrival value={stop.predicted_arrival} scheduled={stop.scheduled_arrival} />
                 </td>
               </tr>
             ))}
@@ -149,31 +188,37 @@ function UpcomingStops({ query, defaultExpanded = true, compactCollapsed = false
   );
 }
 
-function formatRelativeTime(
-  iso: string,
-  now: number,
-  labels: {
-    secondsAgo: (seconds: number) => string;
-    minutesAgo: (minutes: number, seconds: number) => string;
-  },
-): string {
-  const diff = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
-  if (diff < 60) return labels.secondsAgo(diff);
-  const min = Math.floor(diff / 60);
-  const sec = diff % 60;
-  return labels.minutesAgo(min, sec);
+function LineBadge({ line, className }: { line: string; className: string }) {
+  return (
+    <span className={`shrink-0 rounded-lg font-bold text-white ${className}`} style={{ backgroundColor: getLineBadgeColor(line) }}>
+      {line}
+    </span>
+  );
 }
 
-function useRelativeTime(iso: string): string {
-  const [now, setNow] = useState(() => Date.now());
+function VehicleMeta({ vehicle, upcomingStops }: Pick<VehiclePanelProps, 'vehicle' | 'upcomingStops'>) {
   const { t } = useI18n();
+  const now = useNow();
+  const age = Math.max(0, Math.floor((now - Date.parse(vehicle.timestamp)) / 1000));
+  const stop = upcomingStops.error ? undefined : upcomingStops.data?.stops[0];
+  const delay = stop?.predicted_arrival ? delayMinutes(stop.scheduled_arrival, stop.predicted_arrival) : null;
 
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(id);
-  }, []);
-
-  return formatRelativeTime(iso, now, t.vehiclePanel);
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs leading-4 text-muted sm:text-[13px]">
+      <span>
+        {vehicle.license_plate} &middot; {t.vehiclePanel.updatedAgo(age)}
+      </span>
+      {delay !== null && (
+        <span className="whitespace-nowrap">
+          &middot;{' '}
+          <span title={t.vehiclePanel.delayHint} className={`font-semibold tabular-nums ${TONE_CLASS[delayTone(delay)]}`}>
+            <span className="sr-only">{t.vehiclePanel.delayHint}: </span>
+            {delay === 0 ? t.vehiclePanel.onTime : `${signedMinutes(delay)} min`}
+          </span>
+        </span>
+      )}
+    </p>
+  );
 }
 
 interface MobileVehicleBarProps extends VehiclePanelProps {
@@ -182,25 +227,20 @@ interface MobileVehicleBarProps extends VehiclePanelProps {
 }
 
 export function MobileVehicleBar({ vehicle, onClose, upcomingStops, stopsExpanded, onStopsExpandedChange }: MobileVehicleBarProps) {
-  const relTime = useRelativeTime(vehicle.timestamp);
   const { t } = useI18n();
 
   return (
     <div className="max-h-[45dvh] shrink-0 overflow-y-auto overscroll-contain border-b border-overlay/5 bg-surface px-3 py-2 sm:hidden">
-      <div className="flex items-center gap-3">
-        <span className="shrink-0 rounded-lg bg-blue-600 px-2.5 py-1 text-sm font-bold text-white">
-          {vehicle.line_number}
-        </span>
+      <div className="flex items-center gap-2.5">
+        <LineBadge line={vehicle.line_number} className="px-2.5 py-1 text-sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-tight text-ink">{vehicle.headsign}</p>
-          <p className="truncate text-xs text-muted">
-            {vehicle.license_plate} &middot; {relTime}
-          </p>
+          <p className="line-clamp-2 break-words text-[15px] font-bold leading-tight text-ink">{vehicle.headsign}</p>
+          <VehicleMeta vehicle={vehicle} upcomingStops={upcomingStops} />
         </div>
         <button
           onClick={onClose}
           type="button"
-          className="flex h-11 w-11 shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-overlay/5 hover:text-ink active:bg-overlay/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          className="-mr-1.5 flex h-11 w-11 shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-overlay/5 hover:text-ink active:bg-overlay/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           aria-label={t.vehiclePanel.close}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" className="h-5 w-5">
@@ -214,18 +254,15 @@ export function MobileVehicleBar({ vehicle, onClose, upcomingStops, stopsExpande
 }
 
 export default function VehiclePanel({ vehicle, onClose, upcomingStops }: VehiclePanelProps) {
-  const relTime = useRelativeTime(vehicle.timestamp);
   const { t } = useI18n();
 
   return (
-    <div className="absolute top-4 right-14 z-[1000] hidden max-h-[calc(100%-2rem)] w-80 overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-5 text-ink shadow-panel backdrop-blur-sm sm:block lg:w-96">
+    <div className="absolute top-4 right-16 z-[1000] hidden max-h-[calc(100%-2rem)] w-80 overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-5 text-ink shadow-panel backdrop-blur-sm sm:block lg:w-96">
       <div className="mb-3 flex items-center gap-3">
-        <span className="rounded-lg bg-blue-600 px-3 py-1.5 text-lg font-bold text-white">
-          {vehicle.line_number}
-        </span>
+        <LineBadge line={vehicle.line_number} className="px-3 py-1.5 text-lg" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold leading-tight">{vehicle.headsign}</p>
-          <p className="text-sm text-muted">{vehicle.license_plate}</p>
+          <p className="line-clamp-2 break-words text-[17px] font-bold leading-tight">{vehicle.headsign}</p>
+          <VehicleMeta vehicle={vehicle} upcomingStops={upcomingStops} />
         </div>
         <button
           type="button"
@@ -239,22 +276,7 @@ export default function VehiclePanel({ vehicle, onClose, upcomingStops }: Vehicl
         </button>
       </div>
 
-      <div className="space-y-1.5 border-t border-overlay/10 pt-3 text-sm">
-        <Row label={t.vehiclePanel.position} value={`${vehicle.latitude.toFixed(5)}, ${vehicle.longitude.toFixed(5)}`} />
-        <Row label={t.vehiclePanel.updated} value={relTime} />
-      </div>
       <UpcomingStops key={vehicle.license_plate} query={upcomingStops} />
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-2">
-      <span className="text-muted">{label}</span>
-      <span className="truncate text-sm font-medium text-body" title={value}>
-        {value}
-      </span>
     </div>
   );
 }
