@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
-import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet';
+import { useState } from 'react';
+import { MapContainer, TileLayer } from 'react-leaflet';
+import MapZoomControl from '../MapZoomControl';
 import { latLngBounds } from 'leaflet';
 import type { DelayBand, DelayMapResponse } from '../../types/api';
 import { useI18n } from '../../i18n-core';
@@ -14,7 +15,6 @@ export default function DelayMap({ data }: { data: DelayMapResponse }) {
   const { t } = useI18n();
   const [directionIndex, setDirectionIndex] = useState(0);
   const [band, setBand] = useState<DelayBand>('ALL_DAY');
-  const interpretationId = useId();
   const direction = data.directions[directionIndex] ?? data.directions[0];
 
   if (!direction) return <p role="status" className="py-8 text-center text-sm text-subtle">{t.delayMap.noRoute}</p>;
@@ -41,7 +41,7 @@ export default function DelayMap({ data }: { data: DelayMapResponse }) {
         <div className="stats-delay-map relative isolate overflow-hidden rounded-xl border border-overlay/10">
           <MapContainer center={[50.0647, 19.945]} zoom={12} minZoom={8} maxBounds={MAX_BOUNDS} maxBoundsViscosity={1.0} scrollWheelZoom doubleClickZoom={false} zoomControl={false} className="h-[clamp(360px,55dvh,480px)] w-full lg:h-[clamp(480px,65dvh,760px)]">
             <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            <ZoomControl position="topright" />
+            <MapZoomControl />
             <DelayMapViewport direction={direction} />
             <DelayMapLayers key={`${directionIndex}:${band}`} direction={direction} band={band} />
           </MapContainer>
@@ -49,12 +49,6 @@ export default function DelayMap({ data }: { data: DelayMapResponse }) {
         </div>
       ) : <p role="status" className="py-8 text-center text-sm text-subtle">{t.delayMap.noSegments}</p>}
       {direction.segments.length > 0 && !hasMeasurements && <p role="status" className="mt-3 text-sm text-subtle">{t.delayMap.noBandMeasurements}</p>}
-      <section aria-labelledby={interpretationId} className="mt-4 max-w-4xl space-y-2 text-xs leading-relaxed text-muted sm:text-sm">
-        <h2 id={interpretationId} className="text-sm font-semibold text-ink">{t.delayMap.interpretation.title}</h2>
-        <p>{t.delayMap.interpretation.description}</p>
-        <p className="font-semibold text-body">{t.delayMap.interpretation.formula}</p>
-        <p>{t.delayMap.interpretation.meaning}</p>
-      </section>
     </div>
   );
 }
