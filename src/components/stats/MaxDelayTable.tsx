@@ -7,7 +7,7 @@ export default function MaxDelayTable({ data }: { data: MaxDelayResponse }) {
       kind="segment"
       tripsAnalyzed={data.trips_analyzed}
       rows={data.max_delay.map((entry) => ({
-        id: entry.trip_id + '-' + entry.from_sequence,
+        id: `${entry.trip_id}-${entry.service_date}-${entry.from_sequence}-${entry.to_sequence}`,
         fromStop: entry.from_stop,
         toStop: entry.to_stop,
         direction: entry.headsign,

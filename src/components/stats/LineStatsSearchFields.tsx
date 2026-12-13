@@ -4,13 +4,10 @@ import { useI18n } from '../../i18n-core';
 import { MAX_LINE_LENGTH, MIN_STATS_DATE } from '../../utils/lineStatsSearch';
 import LocalizedDateInput from './LocalizedDateInput';
 
-export default function LineStatsSearchFields({ search, compact = false, action }: { search: LineStatsSearch; compact?: boolean; action?: ReactNode }) {
+export default function LineStatsSearchFields({ search, compact = false, action, prefix = 'hero' }: { search: LineStatsSearch; compact?: boolean; action?: ReactNode; prefix?: 'hero' | 'delay' }) {
   const { t } = useI18n();
   const { draft, lineInvalid } = search;
-  const prefix = compact ? 'delay' : 'hero';
-  const labelClassName = compact
-    ? 'mb-1 block text-[11px] font-medium uppercase tracking-widest text-subtle'
-    : 'mb-1.5 block text-xs font-medium uppercase tracking-widest text-subtle';
+  const labelClassName = 'mb-1 block text-[11px] font-medium uppercase tracking-widest text-subtle';
   return (
     <div className={compact ? 'space-y-3' : 'space-y-4'}>
       <div className={compact ? 'grid items-end gap-3 sm:grid-cols-[minmax(100px,1fr)_minmax(0,2fr)]' : 'space-y-4'}>
@@ -19,14 +16,14 @@ export default function LineStatsSearchFields({ search, compact = false, action 
           <input id={`line-${prefix}`} type="text" value={draft.line} onChange={event => search.setLine(event.target.value)} aria-invalid={lineInvalid} aria-describedby={lineInvalid ? `line-error-${prefix}` : undefined} placeholder="304" maxLength={MAX_LINE_LENGTH} autoComplete="off" className={`${compact ? 'h-11 px-3 text-sm' : 'h-14 px-5 text-2xl sm:text-3xl'} w-full appearance-none rounded-lg border border-overlay/10 bg-field font-bold text-ink shadow-none transition-colors placeholder:text-subtle/60`} />
         </div>
         <fieldset className="min-w-0">
-          <legend className={compact ? 'sr-only' : 'mb-1.5 text-xs font-medium uppercase tracking-widest text-subtle'}>{t.stats.dateRange}</legend>
-          <div className={compact ? 'grid grid-cols-2 gap-3' : 'flex items-center gap-2'}>
-            <div className="min-w-0 flex-1">
+          <legend className={compact ? 'sr-only' : labelClassName}>{t.stats.dateRange}</legend>
+          <div className={compact ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-[1fr_1.25rem_1fr] items-center'}>
+            <div className="min-w-0">
               {compact && <label htmlFor={`start-${prefix}`} className={labelClassName}>{t.searchFilters.from}</label>}
               <LocalizedDateInput id={`start-${prefix}`} label={t.searchFilters.from} value={draft.start} min={MIN_STATS_DATE} max={search.maxDate} onChange={search.setStart} className="h-11 w-full" />
             </div>
-            {!compact && <span aria-hidden="true" className="shrink-0 text-xs text-subtle">—</span>}
-            <div className="min-w-0 flex-1">
+            {!compact && <span aria-hidden="true" className="text-center text-xs text-subtle">–</span>}
+            <div className="min-w-0">
               {compact && <label htmlFor={`end-${prefix}`} className={labelClassName}>{t.searchFilters.to}</label>}
               <LocalizedDateInput id={`end-${prefix}`} label={t.searchFilters.to} value={draft.end} min={draft.start || MIN_STATS_DATE} max={search.maxDate} onChange={search.setEnd} className="h-11 w-full" />
             </div>
