@@ -13,6 +13,48 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('krk-transit-language', 'pl'));
 });
 
+test('long direction names share a row without clipping', async ({ page }, info) => {
+  const data = makeDelayMap();
+  data.directions = data.directions.slice(0, 2);
+  data.directions[0].headsign = 'Zielonki Marszowiec Pętla';
+  data.directions[1].headsign = 'Wieliczka Kampus';
+  await page.route('**/stats/delay-map?*', route => route.fulfill({ json: data }));
+  await page.goto(statsUrl);
+  const buttons = page.locator('fieldset button[aria-pressed]');
+  await expect(buttons).toHaveCount(2);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of info.project.name === 'mobile' ? [320, 360, 375, 390, 430] : [1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [first, second] = await buttons.evaluateAll(items => items.map(button => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return { x, y, width, height, fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight };
+    }));
+    expect(first.fits && second.fits).toBe(true);
+    expect(first.height).toBeGreaterThanOrEqual(44);
+    expect(second.height).toBe(first.height);
+    expect(second.y).toBe(first.y);
+    expect(second.width).toBeCloseTo(first.width, 1);
+    expect(second.x - first.x - first.width).toBeCloseTo(8, 1);
+    expect(second.x + second.width).toBeLessThanOrEqual(width);
+  }
+});
+
+test('time bands scroll only when the viewport is too short', async ({ page }) => {
+  await page.goto(statsUrl);
+  const trigger = page.getByRole('combobox');
+  const list = page.getByRole('listbox');
+  for (const height of [1000, 320]) {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await trigger.evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await trigger.click();
+    await expect(list.getByRole('option')).toHaveCount(6);
+    const overflow = await list.evaluate(el => el.scrollHeight - el.clientHeight);
+    if (height === 1000) expect(overflow).toBe(0);
+    else expect(overflow).toBeGreaterThan(0);
+    await trigger.press('Escape');
+  }
+});
+
 test('mouse can inspect a segment just outside the visible stop', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Checks mouse precision; touch retains larger targets.');
   await page.goto(statsUrl);

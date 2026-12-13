@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { DelayBand } from '../../types/api';
 import { useI18n } from '../../i18n-core';
@@ -16,22 +16,27 @@ export default function DelayBandSelect({ value, onChange }: { value: DelayBand;
   const typeaheadRef = useRef({ text: '', time: 0 });
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [layout, setLayout] = useState({ above: false, maxHeight: 352 });
   const selectedIndex = BANDS.indexOf(value);
 
   const openList = (index = selectedIndex) => {
+    setActiveIndex(index);
+    setOpen(true);
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const list = listRef.current;
     const bounds = triggerRef.current?.getBoundingClientRect();
-    if (!bounds) return;
+    if (!list || !bounds) return;
     const viewport = window.visualViewport;
     const top = viewport?.offsetTop ?? 0;
     const bottom = top + (viewport?.height ?? window.innerHeight);
     const below = bottom - bounds.bottom - 12;
     const above = bounds.top - top - 12;
-    const showAbove = below < 352 && above > below;
-    setLayout({ above: showAbove, maxHeight: Math.max(56, Math.min(352, showAbove ? above : below)) });
-    setActiveIndex(index);
-    setOpen(true);
-  };
+    const showAbove = below < list.offsetHeight && above > below;
+    list.toggleAttribute('data-above', showAbove);
+    list.style.maxHeight = `${Math.max(56, showAbove ? above : below)}px`;
+  }, [open]);
 
   const select = (index: number) => {
     onChange(BANDS[index]);
@@ -144,7 +149,7 @@ export default function DelayBandSelect({ value, onChange }: { value: DelayBand;
       </button>
       {open && (
         <ul ref={listRef} id={listId} role="listbox" aria-labelledby={labelId} onMouseDown={event => event.preventDefault()}
-          style={{ maxHeight: layout.maxHeight }} className={`absolute inset-x-0 z-[1000] overflow-y-auto overscroll-contain rounded-xl border border-blue-500/25 bg-surface p-1.5 shadow-panel ring-1 ring-overlay/5 [scrollbar-width:thin] ${layout.above ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
+          className="absolute inset-x-0 top-full z-[1000] my-2 overflow-y-auto overscroll-contain rounded-xl border border-blue-500/25 bg-surface p-1.5 shadow-panel ring-1 ring-overlay/5 [scrollbar-width:thin] data-above:top-auto data-above:bottom-full">
           {BANDS.map((band, index) => (
             <li key={band} id={`${listId}-${band}`} role="option" aria-selected={band === value}
               aria-label={`${t.delayMap.bands[band]}, ${t.delayMap.bandDetails[band]}`} data-value={band}
