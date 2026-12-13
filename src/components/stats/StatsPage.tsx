@@ -8,6 +8,8 @@ import RouteDelayTable from './RouteDelayTable';
 import TrendChart from './TrendChart';
 import DelayMapPromo from './DelayMapPromo';
 import LineStatsSearchFields from './LineStatsSearchFields';
+import CompactLineSearch from './CompactLineSearch';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import LineSearchButton from './LineSearchButton';
 import SectionHeader from './SectionHeader';
 import { useLineStatsSearch } from '../../hooks/useLineStatsSearch';
@@ -93,6 +95,7 @@ function MethodologyAccordion({ children }: { children: React.ReactNode }) {
 export default function StatsPage() {
   const { language, t, locale } = useI18n();
   const search = useLineStatsSearch();
+  const isMobile = useIsMobile();
   const { query, lineInvalid } = search;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -142,6 +145,11 @@ export default function StatsPage() {
   const hasError = Boolean(firstError);
   const hasAnyData = Boolean(punctuality.data || maxDelay.data || routeDelay.data || trend.data);
   const isInitialLoading = isLoading && !hasAnyData;
+  const searchError = !lineInvalid && hasError && !hasAnyData && !isLoading && (
+    <div role="alert" className="mt-4 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-negative">
+      {getErrorMessage(firstError, language)}
+    </div>
+  );
 
   useEffect(() => {
     // Wait for real data: empty/error responses keep the user at the form.
@@ -173,35 +181,44 @@ export default function StatsPage() {
     }}>
       <div className="mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-8 sm:py-10 sm:pb-10">
 
-        {/* Search stays above the results. */}
-        <div className="flex min-h-[60vh] flex-col items-center justify-center">
-          <form onSubmit={submit} className="w-full max-w-lg">
-            <div className="rounded-2xl border border-overlay/5 bg-gradient-to-b from-overlay/[0.04] to-transparent p-6 shadow-panel sm:p-10">
-              <h1 className="mb-1 text-center text-2xl font-bold uppercase tracking-wide text-ink sm:text-4xl">
-                {t.stats.title}
-              </h1>
-              <p className="mb-8 text-center text-xs text-subtle">
-                {t.stats.nightLinesNote}
-              </p>
+        {isMobile ? (
+          <>
+            <CompactLineSearch
+              title={t.stats.title}
+              description={t.stats.nightLinesNote}
+              search={search}
+              onSubmit={submit}
+              busy={isInitialLoading}
+              prefix="hero"
+            />
+            {searchError}
+          </>
+        ) : (
+          <div className="flex min-h-[60vh] flex-col items-center justify-center">
+            <form onSubmit={submit} className="w-full max-w-lg">
+              <div className="rounded-2xl border border-overlay/5 bg-gradient-to-b from-overlay/[0.04] to-transparent p-6 shadow-panel sm:p-10">
+                <h1 className="mb-1 text-center text-2xl font-bold uppercase tracking-wide text-ink sm:text-4xl">
+                  {t.stats.title}
+                </h1>
+                <p className="mb-8 text-center text-xs text-subtle">
+                  {t.stats.nightLinesNote}
+                </p>
 
-              <LineStatsSearchFields search={search} />
+                <LineStatsSearchFields search={search} />
 
-              <LineSearchButton
-                search={search}
-                aria-busy={isInitialLoading}
-                className="group relative mt-4 block w-full -skew-x-12 cursor-pointer overflow-hidden rounded-sm bg-blue-600 py-3.5 text-sm font-bold uppercase tracking-widest text-white shadow-xl shadow-blue-600/25 transition hover:bg-blue-500 hover:shadow-blue-500/30 disabled:opacity-40 disabled:shadow-none"
-              >
-                <span className="relative z-10 inline-block skew-x-12">{t.stats.search}</span>
-                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-overlay/10 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
-              </LineSearchButton>
-              {!lineInvalid && hasError && !hasAnyData && !isLoading && (
-                <div role="alert" className="mt-4 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-negative">
-                  {getErrorMessage(firstError, language)}
-                </div>
-              )}
-            </div>
-          </form>
-        </div>
+                <LineSearchButton
+                  search={search}
+                  aria-busy={isInitialLoading}
+                  className="group relative mt-4 block w-full -skew-x-12 cursor-pointer overflow-hidden rounded-sm bg-blue-600 py-3.5 text-sm font-bold uppercase tracking-widest text-white shadow-xl shadow-blue-600/25 transition hover:bg-blue-500 hover:shadow-blue-500/30 disabled:opacity-40 disabled:shadow-none"
+                >
+                  <span className="relative z-10 inline-block skew-x-12">{t.stats.search}</span>
+                  <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-overlay/10 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+                </LineSearchButton>
+                {searchError}
+              </div>
+            </form>
+          </div>
+        )}
 
         {hasAnyData && (
           <div
