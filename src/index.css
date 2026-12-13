@@ -143,6 +143,45 @@ input[type="date"]:focus + [aria-hidden="true"],
   outline: none;
 }
 
+@media (min-width: 1024px) {
+  .stats-network {
+    isolation: isolate;
+    overflow: clip;
+    min-height: 100%;
+    max-width: none;
+    --route-ink: #559dfb;
+    --route-opacity: 0.1;
+  }
+
+  :root[data-theme="light"] .stats-network {
+    --route-ink: var(--color-blue-600);
+    --route-opacity: 0.093;
+  }
+
+  .stats-network form {
+    position: relative;
+    border-radius: 1rem;
+    background: var(--app-canvas);
+  }
+
+  /* Align the Rynek landmark in the SVG with 41% of the form height. */
+  .stats-network form::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    left: 50%;
+    top: 41%;
+    width: max(100vw, 176.4vh);
+    aspect-ratio: 5 / 4;
+    transform: translate(-50%, -37.5%);
+    mask: url("./assets/stats-network.svg") center / contain no-repeat;
+    background: radial-gradient(ellipse 26rem 27rem at 50% calc(37.5% + 3rem),
+      color-mix(in srgb, var(--route-ink) 35%, transparent) 45%, var(--route-ink));
+    opacity: var(--route-opacity);
+  }
+}
+
 @keyframes blinker {
   0%, 100% { opacity: 0.3; text-shadow: 0 0 0 transparent; }
   50% { opacity: 1; text-shadow: 0 0 8px rgba(96, 165, 250, 0.6), 0 0 20px rgba(96, 165, 250, 0.3); }

@@ -179,7 +179,7 @@ export default function StatsPage() {
       // Release the results focus before pointer scrolling so it cannot restore an old scroll position.
       if (document.activeElement === resultsRef.current) resultsRef.current?.blur();
     }}>
-      <div className="mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-8 sm:py-10 sm:pb-10">
+      <div className={`mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-8 sm:py-10 sm:pb-10 ${!query ? 'stats-network' : ''}`}>
 
         {isMobile ? (
           <>

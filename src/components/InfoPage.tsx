@@ -74,6 +74,12 @@ export default function InfoPage() {
               </a>
             </p>
             <p className="text-sm text-muted">
+              {t.info.networkCredit}{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                CC BY 4.0
+              </a>.
+            </p>
+            <p className="text-sm text-muted">
               <span className="font-semibold text-body">GTFS:</span>{' '}
               <a
                 href="https://gtfs.org/documentation/overview/"

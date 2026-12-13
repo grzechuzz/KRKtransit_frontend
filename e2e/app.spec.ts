@@ -119,6 +119,9 @@ for (const theme of ['light', 'dark']) {
 
 test('statistics validate input, save filters and show actual event dates', async ({ page, apiRequests }, info) => {
   await page.goto('/stats');
+  const background = () => page.locator('form').evaluate(form => getComputedStyle(form, '::before').maskImage);
+  if (info.project.name === 'desktop') expect(await background()).toContain('stats-network');
+  else expect(await background()).toBe('none');
   const search = page.getByRole('button', { name: 'Szukaj', exact: true });
   await expect(search).toBeDisabled();
   await page.getByLabel('Numer linii', { exact: true }).fill('@@');
@@ -132,6 +135,7 @@ test('statistics validate input, save filters and show actual event dates', asyn
   await search.click();
   await expect(page.getByRole('heading', { name: 'Punktualność', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/estimated=1/);
+  expect(await background()).toBe('none');
   await expect.poll(() => apiRequests.filter(url => url.includes('/stats/')).length).toBe(4);
   expect(apiRequests.every(url => url.includes('include_estimated=true'))).toBe(true);
   const result = info.project.name === 'mobile'
