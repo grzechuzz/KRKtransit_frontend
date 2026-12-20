@@ -68,3 +68,5 @@ service-account*.json
 .cache
 .parcel-cache
 .turbo
+__pycache__/
+*.py[cod]
