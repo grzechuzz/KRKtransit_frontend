@@ -1,0 +1,77 @@
+name: Release frontend
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-release-${{ github.event.release.id }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  build:
+    name: Build tested frontend release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require main CI for the exact release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/frontend.py guard
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package static files and checksums
+        run: python3 scripts/frontend.py package --output "$RUNNER_TEMP/frontend-release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-release
+          path: |
+            ${{ runner.temp }}/frontend-release/frontend.json
+            ${{ runner.temp }}/frontend-release/frontend.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Attach immutable frontend bundle
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-release
+          path: ${{ runner.temp }}/frontend-release
+      - name: Verify the release and bundle again before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/frontend.py guard --timeout 0
+          python3 scripts/frontend.py verify --directory "$RUNNER_TEMP/frontend-release"
+      - name: Attach bundle without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/frontend-release/frontend.json" "$RUNNER_TEMP/frontend-release/frontend.tar.gz" --repo "$GITHUB_REPOSITORY"
