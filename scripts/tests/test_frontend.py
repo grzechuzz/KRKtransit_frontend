@@ -85,6 +85,26 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.package()
 
+    def test_bad_installation_hostname_leaves_no_account_or_directories(self):
+        installation = self.root / 'installation'
+        public_key = self.root / 'deploy.pub'
+        public_key.write_text('ssh-ed25519 AAAA test-key\n')
+        arguments = SimpleNamespace(repository=REPOSITORY, hostname='wrong.invalid',
+                                    web_root=self.dist, public_key=public_key)
+        with patch.object(frontend, 'require_root'), patch.object(frontend.os, 'umask'), \
+                patch.object(frontend, 'CONFIG', installation / 'etc' / 'config.json'), \
+                patch.object(frontend, 'INSTALL', installation / 'opt'), \
+                patch.object(frontend, 'STATE', installation / 'state'), \
+                patch.object(frontend.pwd, 'getpwnam', side_effect=KeyError('Account does not exist')), \
+                patch.object(frontend, 'probe', side_effect=RuntimeError('Hostname check failed')) as probe, \
+                patch.object(frontend.subprocess, 'run', side_effect=AssertionError('Must not create an account')) as mutation:
+            for _ in range(2):
+                with self.assertRaisesRegex(RuntimeError, 'Hostname check failed'):
+                    frontend.install(arguments)
+            self.assertEqual(2, probe.call_count)
+            mutation.assert_not_called()
+        self.assertFalse(installation.exists())
+
     def test_manifest_rejects_changed_identity_fields_and_invalid_values(self):
         original = self.package()
         for name, value in [('version', 'v9.0.0'), ('repository', 'other/frontend'), ('format', 2), ('format', True),
@@ -255,6 +275,36 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual('new frontend', (self.web_root / 'index.html').read_text())
         self.assertEqual(['new frontend', 'old frontend', 'new frontend'], self.probes)
         self.assertFalse((self.state / 'pending.json').exists())
+
+    def test_repeated_deploy_is_refused_without_losing_the_previous_release(self):
+        value = self.candidate()
+        self.deployment.run('deploy', value['version'])
+        current = self.deployment.bundle('current')
+        previous = self.deployment.bundle('previous')
+        bundles = set((self.state / 'releases').iterdir())
+        with patch.object(frontend, 'fetch_release', side_effect=AssertionError('Must not fetch again')), \
+                patch.object(frontend, 'request', side_effect=AssertionError('Must not download again')), \
+                self.assertRaisesRegex(RuntimeError, 'already active'):
+            self.deployment.run('deploy', value['version'])
+        self.assertEqual(current, self.deployment.bundle('current'))
+        self.assertEqual(previous, self.deployment.bundle('previous'))
+        self.assertEqual(bundles, set((self.state / 'releases').iterdir()))
+        self.assertFalse((self.state / 'pending.json').exists())
+        self.deployment.run('rollback')
+        self.assertEqual(self.old, self.web_root.resolve())
+
+    def test_new_release_tag_with_identical_files_can_be_deployed_and_rolled_back(self):
+        value = self.candidate()
+        self.deployment.run('deploy', value['version'])
+        previous = self.deployment.bundle('current')
+        next_release = {**value, 'version': 'v0.1.0-rc.3'}
+        with patch.object(frontend, 'fetch_release', return_value=(next_release, 'https://example.invalid/bundle')):
+            self.deployment.run('plan', next_release['version'])
+            self.assertIn('"content_changed": false', self.output.getvalue())
+            self.deployment.run('deploy', next_release['version'])
+        self.assertEqual(previous, self.deployment.bundle('previous'))
+        self.deployment.run('rollback')
+        self.assertEqual(previous, self.web_root.resolve())
 
     def test_failed_probe_restores_the_original_frontend(self):
         value = self.candidate()

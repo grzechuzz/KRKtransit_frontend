@@ -34,6 +34,7 @@ MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_EXPANDED = 128 * 1024 * 1024
 INSTALL = Path('/opt/krktransit-frontend')
 CONFIG = Path('/etc/krktransit-frontend/config.json')
+STATE = Path('/var/lib/krktransit-frontend')
 ACCOUNT = 'krktransit-frontend'
 
 
@@ -389,6 +390,8 @@ class Deployment:
                 raise RuntimeError('An incomplete frontend deployment requires local operator review.')
             if Path(self.config['web_root']).resolve() != current:
                 raise RuntimeError('The Caddy web root no longer points to the managed frontend.')
+            if operation == 'deploy' and tag == record['version']:
+                raise RuntimeError('This frontend release is already active; rollback history was preserved.')
             if operation == 'rollback':
                 candidate = self.bundle('previous')
                 target = self.record(candidate)
@@ -515,7 +518,7 @@ def install(args):
     public_key = ' '.join(args.public_key.read_text().split()[:2])
     checked(public_key, r'ssh-ed25519 [A-Za-z0-9+/]+={0,2}', 'dedicated frontend deployment public key')
     web_root = args.web_root.absolute()
-    state = Path('/var/lib/krktransit-frontend')
+    state = STATE
     if CONFIG.exists() or state.exists() or INSTALL.exists():
         raise RuntimeError('Frontend deployment already exists or needs review after an incomplete installation.')
     try:
@@ -531,6 +534,8 @@ def install(args):
         raise ValueError('The existing frontend contains links or special files; review it before installing.')
     if len(paths) > 10000 or sum(path.stat().st_size for path in paths if path.is_file()) > MAX_EXPANDED:
         raise ValueError('The existing frontend exceeds the bundle limits.')
+    config = dict(repository=args.repository, hostname=args.hostname, web_root=str(web_root), state=str(state))
+    probe(config, web_root)
     subprocess.run(['/usr/sbin/useradd', '--user-group', '--home-dir', '/var/lib/krktransit-frontend-ssh',
                     '--shell', '/bin/sh', '--no-create-home', ACCOUNT], check=True)
     subprocess.run(['/usr/bin/passwd', '--lock', ACCOUNT], capture_output=True, check=True)
@@ -540,7 +545,6 @@ def install(args):
         path.chmod(0o755)
         os.chown(path, 0, 0)
     atomic_write(INSTALL / 'frontend.py', Path(__file__).read_bytes())
-    config = dict(repository=args.repository, hostname=args.hostname, web_root=str(web_root), state=str(state))
     write_json(CONFIG, config)
     bundle = state / 'releases' / uuid.uuid4().hex
     bundle.mkdir(mode=0o755)
