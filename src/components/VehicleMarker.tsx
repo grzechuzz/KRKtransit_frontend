@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Marker } from 'react-leaflet';
 import L from 'leaflet';
 import { getLineColor } from './lineColors';
+import { escapeHtml } from '../utils/escapeHtml';
 import type { Vehicle } from '../types/api';
 
 interface VehicleMarkerProps {
@@ -50,7 +51,7 @@ function createVehicleIcon(lineNumber: string, isSelected: boolean, bearing: num
       ${arrowSvg}
       ${isSelected ? `<circle cx="${center}" cy="${center}" r="${r + 0.25}" fill="none" stroke="#0f172a" stroke-width="1.5"/>` : ''}
       <circle cx="${center}" cy="${center}" r="${r - 2}" fill="${color}" stroke="${ringColor}" stroke-width="${isSelected ? 3 : 2}"/>
-      <text x="${center}" y="${center + fontSize * 0.35}" text-anchor="middle" fill="white" font-size="${fontSize}" font-weight="700" font-family="system-ui, sans-serif">${lineNumber}</text>
+      <text x="${center}" y="${center + fontSize * 0.35}" text-anchor="middle" fill="white" font-size="${fontSize}" font-weight="700" font-family="system-ui, sans-serif">${escapeHtml(lineNumber)}</text>
     </svg>`;
 
   return L.divIcon({
